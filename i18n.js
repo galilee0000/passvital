@@ -197,6 +197,11 @@
     ["Ce lien a expiré ou a déjà été utilisé. Demandez un nouveau lien depuis l’écran de connexion.", "This link has expired or has already been used. Request a new link from the login screen.", "Este enlace ha caducado o ya se ha utilizado. Solicita un nuevo enlace desde la pantalla de inicio de sesión.", "Dieser Link ist abgelaufen oder wurde bereits verwendet. Fordern Sie auf dem Anmeldebildschirm einen neuen Link an."],
     ["Recevoir un nouveau lien", "Get a new link", "Recibir un nuevo enlace", "Neuen Link anfordern"],
 
+    ["Confirmez votre adresse e-mail", "Confirm your email address", "Confirma tu dirección de correo", "Bestätigen Sie Ihre E-Mail-Adresse"],
+    ["Appuyez sur le bouton pour activer votre compte PassVital.", "Tap the button to activate your PassVital account.", "Pulsa el botón para activar tu cuenta PassVital.", "Tippen Sie auf die Schaltfläche, um Ihr PassVital-Konto zu aktivieren."],
+    ["Confirmer mon adresse e-mail", "Confirm my email address", "Confirmar mi dirección de correo", "Meine E-Mail-Adresse bestätigen"],
+    ["Adresse e-mail confirmée", "Email address confirmed", "Dirección de correo confirmada", "E-Mail-Adresse bestätigt"],
+
     // Fiche d'urgence
     ["Fiche d’urgence", "Emergency card", "Ficha de emergencia", "Notfallausweis"],
     ["Informations déclarées par le titulaire", "Information provided by the holder", "Información declarada por el titular", "Angaben des Inhabers"],

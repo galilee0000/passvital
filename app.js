@@ -13,7 +13,13 @@
 
   // Lien reçu par e-mail : à lire avant que la bibliothèque Supabase n’efface l’adresse.
   var LINK_HASH = location.hash || "";
-  var IS_RECOVERY = /type=recovery/.test(LINK_HASH) || /[?&]reset=1/.test(location.search);
+  // Nouveau format de lien (?token_hash=…&type=recovery|email) : le jeton n’est utilisé qu’au clic sur le bouton,
+  // ainsi les robots qui analysent les e-mails (Gmail…) ne peuvent pas le « consommer » à la place de la personne.
+  var LINK_QS = new URLSearchParams(location.search);
+  var TOKEN_HASH = LINK_QS.get("token_hash") || "";
+  var TOKEN_TYPE = LINK_QS.get("type") || "";
+  var IS_RECOVERY = /type=recovery/.test(LINK_HASH) || (TOKEN_HASH && TOKEN_TYPE === "recovery");
+  var IS_CONFIRM = !!TOKEN_HASH && (TOKEN_TYPE === "email" || TOKEN_TYPE === "signup");
   var LINK_ERROR = /error_code=|error=access_denied/.test(LINK_HASH);
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -441,6 +447,7 @@
     else if (s === "preview") h = vCard(S.preview, "preview");
     else if (s === "unknown") h = vMessage("Manchon inconnu", "Ce QR code ne correspond à aucun manchon PassVital.");
     else if (s === "suspended") h = vMessage("Manchon suspendu", "Ce manchon a été suspendu par son propriétaire. Aucune information n’est affichée.");
+    else if (s === "confirmmail") h = navBrand("") + '<div class="done">' + logo("var(--tint)", 64) + "<h1>" + esc(t("Confirmez votre adresse e-mail")) + '</h1><p class="sub">' + esc(t("Appuyez sur le bouton pour activer votre compte PassVital.")) + "</p></div>" + bar('<button class="btn primary" data-act="confirm-mail"' + (S.busy ? " disabled" : "") + ">" + esc(S.busy ? t("Patientez…") : t("Confirmer mon adresse e-mail")) + "</button>");
     else if (s === "linkexpired") h = vMessage("Lien expiré", "Ce lien a expiré ou a déjà été utilisé. Demandez un nouveau lien depuis l’écran de connexion.", '<button class="btn primary" data-act="to-login">' + esc(t("Recevoir un nouveau lien")) + "</button>");
     else if (s === "taken") h = vMessage("Manchon déjà attribué", "Ce manchon appartient déjà au compte d’une autre personne. Il ne peut pas être utilisé avec un autre compte.", '<button class="btn primary" data-act="dash">' + esc(t("Mes fiches")) + "</button>");
     else if (s === "claimedwait") h = vMessage("Activation en cours", "Ce manchon est déjà attribué à un compte, mais sa fiche n’est pas encore publiée. Si c’est votre manchon, connectez-vous pour terminer l’activation.", '<button class="btn primary" data-act="to-login">' + esc(t("Se connecter")) + "</button>");
@@ -689,11 +696,25 @@
       toast(t("E-mail de réinitialisation envoyé"));
     },
     "to-login": function () { S.authTab = "login"; go("auth"); },
+    "confirm-mail": async function () {
+      S.busy = true; render();
+      var v = await sb.auth.verifyOtp({ token_hash: TOKEN_HASH, type: "email" });
+      TOKEN_HASH = ""; S.busy = false;
+      if (v.error) return go("linkexpired");
+      S.user = v.data.user || (v.data.session && v.data.session.user);
+      toast(t("Adresse e-mail confirmée")); return afterLogin();
+    },
     "set-pw": async function () {
       var p1 = $("n-pw").value, p2 = $("n-pw2").value;
       if (p1.length < 8 || !/\d/.test(p1)) return showErr(t("Le mot de passe doit contenir au moins 8 caractères, dont 1 chiffre."));
       if (p1 !== p2) return showErr(t("Les deux mots de passe ne sont pas identiques."));
       S.busy = true; render();
+      if (TOKEN_HASH && TOKEN_TYPE === "recovery") {
+        var v = await sb.auth.verifyOtp({ token_hash: TOKEN_HASH, type: "recovery" });
+        TOKEN_HASH = "";
+        if (v.error) { S.busy = false; return go("linkexpired"); }
+        S.user = v.data.user || (v.data.session && v.data.session.user) || S.user;
+      }
       var r = await sb.auth.updateUser({ password: p1 });
       S.busy = false;
       if (r.error) { render(); return showErr(/same|different from the old/i.test(r.error.message || "") ? t("Choisissez un mot de passe différent de l’ancien.") : errText(r.error)); }
@@ -975,9 +996,10 @@
       S.user = session ? session.user : null;
       if (ev === "PASSWORD_RECOVERY") go("newpw");
     });
-    if (IS_RECOVERY || LINK_ERROR) {
+    if (IS_RECOVERY || IS_CONFIRM || LINK_ERROR) {
       try { history.replaceState(null, "", BASE); } catch (e) {}
-      if (IS_RECOVERY && S.user) return go("newpw");
+      if (IS_CONFIRM) return go("confirmmail");
+      if (IS_RECOVERY && (TOKEN_HASH || S.user)) return go("newpw");
       return go("linkexpired");
     }
     if (scanId) return openScan();

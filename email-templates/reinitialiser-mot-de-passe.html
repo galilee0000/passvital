@@ -4,9 +4,9 @@
     <div style="padding:24px;color:#111827">
       <h2 style="margin:0 0 12px;font-size:20px">Réinitialiser votre mot de passe</h2>
       <p style="margin:0 0 20px;font-size:16px;line-height:1.5">Vous avez demandé à changer le mot de passe de votre compte PassVital. Appuyez sur le bouton ci-dessous pour en choisir un nouveau.</p>
-      <p style="margin:0 0 20px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0B5CAD;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">Choisir un nouveau mot de passe</a></p>
+      <p style="margin:0 0 20px"><a href="https://galilee0000.github.io/passvital/?token_hash={{ .TokenHash }}&amp;type=recovery" style="display:inline-block;background:#0B5CAD;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">Choisir un nouveau mot de passe</a></p>
       <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:#6b7280">Ce lien est valable pendant une heure. Si vous n’êtes pas à l’origine de cette demande, ignorez simplement cet e-mail : votre mot de passe reste inchangé.</p>
-      <p style="margin:0;font-size:13px;line-height:1.5;color:#6b7280">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br><a href="{{ .ConfirmationURL }}" style="color:#0B5CAD;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#6b7280">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br><a href="https://galilee0000.github.io/passvital/?token_hash={{ .TokenHash }}&amp;type=recovery" style="color:#0B5CAD;word-break:break-all">https://galilee0000.github.io/passvital/?token_hash={{ .TokenHash }}&amp;type=recovery</a></p>
     </div>
     <div style="padding:14px 24px;background:#F9FAFB;color:#6b7280;font-size:12px">Message automatique envoyé par PassVital. Merci de ne pas y répondre.</div>
   </div>
