@@ -190,6 +190,13 @@
     ["Associer", "Link", "Asociar", "Verknüpfen"],
     ["Ces manchons sont réservés à votre compte. Associez-les à une fiche pour les activer.", "These sleeves are reserved for your account. Link them to a card to activate them.", "Estos brazaletes están reservados para tu cuenta. Asócialos a una ficha para activarlos.", "Diese Armbänder sind für Ihr Konto reserviert. Verknüpfen Sie sie mit einem Ausweis, um sie zu aktivieren."],
 
+    // Nouveau mot de passe
+    ["Compte", "Account", "Cuenta", "Konto"],
+    ["Choisissez un mot de passe différent de l’ancien.", "Please choose a password different from the old one.", "Elige una contraseña diferente de la anterior.", "Bitte wählen Sie ein anderes Passwort als das bisherige."],
+    ["Lien expiré", "Link expired", "Enlace caducado", "Link abgelaufen"],
+    ["Ce lien a expiré ou a déjà été utilisé. Demandez un nouveau lien depuis l’écran de connexion.", "This link has expired or has already been used. Request a new link from the login screen.", "Este enlace ha caducado o ya se ha utilizado. Solicita un nuevo enlace desde la pantalla de inicio de sesión.", "Dieser Link ist abgelaufen oder wurde bereits verwendet. Fordern Sie auf dem Anmeldebildschirm einen neuen Link an."],
+    ["Recevoir un nouveau lien", "Get a new link", "Recibir un nuevo enlace", "Neuen Link anfordern"],
+
     // Fiche d'urgence
     ["Fiche d’urgence", "Emergency card", "Ficha de emergencia", "Notfallausweis"],
     ["Informations déclarées par le titulaire", "Information provided by the holder", "Información declarada por el titular", "Angaben des Inhabers"],

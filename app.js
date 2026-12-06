@@ -11,6 +11,10 @@
   var CGU_VERSION = "cgu-v1-2026-10";
   var MAX_FILE = 50 * 1024 * 1024;
 
+  // Lien reçu par e-mail : à lire avant que la bibliothèque Supabase n’efface l’adresse.
+  var LINK_HASH = location.hash || "";
+  var IS_RECOVERY = /type=recovery/.test(LINK_HASH) || /[?&]reset=1/.test(location.search);
+  var LINK_ERROR = /error_code=|error=access_denied/.test(LINK_HASH);
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
@@ -173,9 +177,10 @@
   }
   function vNewPw() {
     return navBrand("") + '<div class="stack"><div><h1>' + esc(t("Nouveau mot de passe")) + '</h1><p class="sub">' + esc(t("Choisissez un nouveau mot de passe pour votre compte.")) + "</p></div>" +
+      (S.user && S.user.email ? '<div class="sleeve">' + logo("var(--tint)", 28) + "<div><strong>" + esc(t("Compte")) + "</strong><small>" + esc(S.user.email) + "</small></div></div>" : "") +
       '<div class="group"><div class="list"><label class="cell" for="n-pw"><span>' + esc(t("Mot de passe")) + '</span><input id="n-pw" type="password" autocomplete="new-password" placeholder="' + esc(t("Obligatoire")) + '"></label>' +
       '<label class="cell" for="n-pw2"><span>' + esc(t("Confirmation")) + '</span><input id="n-pw2" type="password" autocomplete="new-password" placeholder="' + esc(t("Obligatoire")) + '"></label></div><p class="cap">' + esc(t("8 caractères minimum, dont au moins 1 chiffre.")) + '</p></div><p class="err" id="err" role="alert"></p></div>' +
-      bar('<button class="btn primary" data-act="set-pw">' + esc(t("Enregistrer le mot de passe")) + "</button>");
+      bar('<button class="btn primary" data-act="set-pw"' + (S.busy ? " disabled" : "") + ">" + esc(S.busy ? t("Enregistrement…") : t("Enregistrer le mot de passe")) + "</button>");
   }
 
   // ---------------- Screens: dashboard & association ----------------
@@ -436,6 +441,7 @@
     else if (s === "preview") h = vCard(S.preview, "preview");
     else if (s === "unknown") h = vMessage("Manchon inconnu", "Ce QR code ne correspond à aucun manchon PassVital.");
     else if (s === "suspended") h = vMessage("Manchon suspendu", "Ce manchon a été suspendu par son propriétaire. Aucune information n’est affichée.");
+    else if (s === "linkexpired") h = vMessage("Lien expiré", "Ce lien a expiré ou a déjà été utilisé. Demandez un nouveau lien depuis l’écran de connexion.", '<button class="btn primary" data-act="to-login">' + esc(t("Recevoir un nouveau lien")) + "</button>");
     else if (s === "taken") h = vMessage("Manchon déjà attribué", "Ce manchon appartient déjà au compte d’une autre personne. Il ne peut pas être utilisé avec un autre compte.", '<button class="btn primary" data-act="dash">' + esc(t("Mes fiches")) + "</button>");
     else if (s === "claimedwait") h = vMessage("Activation en cours", "Ce manchon est déjà attribué à un compte, mais sa fiche n’est pas encore publiée. Si c’est votre manchon, connectez-vous pour terminer l’activation.", '<button class="btn primary" data-act="to-login">' + esc(t("Se connecter")) + "</button>");
     else if (s === "pendingcard") h = vMessage("Fiche en préparation", "Ce manchon est activé mais sa fiche d’urgence n’est pas encore publiée.", S.user ? '<button class="btn primary" data-act="dash">' + esc(t("Mes fiches")) + "</button>" : "");
@@ -687,9 +693,11 @@
       var p1 = $("n-pw").value, p2 = $("n-pw2").value;
       if (p1.length < 8 || !/\d/.test(p1)) return showErr(t("Le mot de passe doit contenir au moins 8 caractères, dont 1 chiffre."));
       if (p1 !== p2) return showErr(t("Les deux mots de passe ne sont pas identiques."));
+      S.busy = true; render();
       var r = await sb.auth.updateUser({ password: p1 });
-      if (r.error) return showErr(errText(r.error));
-      toast(t("Mot de passe modifié")); openDashboard();
+      S.busy = false;
+      if (r.error) { render(); return showErr(/same|different from the old/i.test(r.error.message || "") ? t("Choisissez un mot de passe différent de l’ancien.") : errText(r.error)); }
+      toast(t("Mot de passe modifié")); afterLogin();
     },
     logout: async function () { await sb.auth.signOut(); S.user = null; S.authTab = "login"; go("auth"); },
     dash: function () { openDashboard(); },
@@ -967,7 +975,11 @@
       S.user = session ? session.user : null;
       if (ev === "PASSWORD_RECOVERY") go("newpw");
     });
-    if (/type=recovery/.test(location.hash)) return go("newpw");
+    if (IS_RECOVERY || LINK_ERROR) {
+      try { history.replaceState(null, "", BASE); } catch (e) {}
+      if (IS_RECOVERY && S.user) return go("newpw");
+      return go("linkexpired");
+    }
     if (scanId) return openScan();
     if (S.user) return afterLogin();
     S.authTab = getPending() ? "create" : "login";
