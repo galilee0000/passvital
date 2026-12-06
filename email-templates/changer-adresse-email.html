@@ -1,0 +1,13 @@
+<div style="margin:0;padding:24px 12px;background:#F2F2F7;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+  <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden">
+    <div style="background:#0B5CAD;padding:18px 24px;color:#ffffff;font-size:18px;font-weight:700">&#10010; PassVital</div>
+    <div style="padding:24px;color:#111827">
+      <h2 style="margin:0 0 12px;font-size:20px">Confirmez votre nouvelle adresse e-mail</h2>
+      <p style="margin:0 0 20px;font-size:16px;line-height:1.5">Vous avez demandé à remplacer l’adresse e-mail de votre compte PassVital par {{ .NewEmail }}. Appuyez sur le bouton ci-dessous pour confirmer.</p>
+      <p style="margin:0 0 20px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0B5CAD;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px">Confirmer la nouvelle adresse</a></p>
+      <p style="margin:0 0 8px;font-size:14px;line-height:1.5;color:#6b7280">Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail et contactez le support PassVital.</p>
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#6b7280">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br><a href="{{ .ConfirmationURL }}" style="color:#0B5CAD;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+    </div>
+    <div style="padding:14px 24px;background:#F9FAFB;color:#6b7280;font-size:12px">Message automatique envoyé par PassVital. Merci de ne pas y répondre.</div>
+  </div>
+</div>
