@@ -201,6 +201,12 @@
         '<button class="cell tap" data-act="preview-profile" data-id="' + p.id + '"><span style="flex:1">' + esc(t("Aperçu de la fiche")) + "</span>" + I.chevR + "</button>";
       h += "</div></div>";
     });
+    var reserved = S.sleeves.filter(function (s) { return !s.profile_id && s.status === "available"; });
+    if (reserved.length) {
+      h += '<div class="group">' + groupHead("Manchons à activer") + '<div class="list">' + reserved.map(function (s) {
+        return '<div class="cell"><span class="mono" style="flex:1 1 auto">' + esc(s.label) + '</span><span class="chip off">' + esc(t("Réservé")) + '</span><button class="btn ghost small" data-act="link-reserved" data-id="' + esc(s.id) + '" data-label="' + esc(s.label) + '">' + esc(t("Associer")) + "</button></div>";
+      }).join("") + '</div><p class="cap">' + esc(t("Ces manchons sont réservés à votre compte. Associez-les à une fiche pour les activer.")) + "</p></div>";
+    }
     h += '<p class="cap">' + esc(t("Un manchon perdu ? Suspendez-le : sa fiche n’est plus affichée tant qu’il reste suspendu.")) + "</p></div>";
     h += bar('<button class="btn primary" data-act="new-profile">' + esc(t("Ajouter une fiche")) + "</button>");
     return h;
@@ -430,6 +436,8 @@
     else if (s === "preview") h = vCard(S.preview, "preview");
     else if (s === "unknown") h = vMessage("Manchon inconnu", "Ce QR code ne correspond à aucun manchon PassVital.");
     else if (s === "suspended") h = vMessage("Manchon suspendu", "Ce manchon a été suspendu par son propriétaire. Aucune information n’est affichée.");
+    else if (s === "taken") h = vMessage("Manchon déjà attribué", "Ce manchon appartient déjà au compte d’une autre personne. Il ne peut pas être utilisé avec un autre compte.", '<button class="btn primary" data-act="dash">' + esc(t("Mes fiches")) + "</button>");
+    else if (s === "claimedwait") h = vMessage("Activation en cours", "Ce manchon est déjà attribué à un compte, mais sa fiche n’est pas encore publiée. Si c’est votre manchon, connectez-vous pour terminer l’activation.", '<button class="btn primary" data-act="to-login">' + esc(t("Se connecter")) + "</button>");
     else if (s === "pendingcard") h = vMessage("Fiche en préparation", "Ce manchon est activé mais sa fiche d’urgence n’est pas encore publiée.", S.user ? '<button class="btn primary" data-act="dash">' + esc(t("Mes fiches")) + "</button>" : "");
     else h = vMessage("Connexion impossible", "Impossible de charger la page. Vérifiez la connexion internet puis réessayez.", '<button class="btn primary" data-act="reload">' + esc(t("Réessayer")) + "</button>");
     app.innerHTML = h;
@@ -476,8 +484,15 @@
     }
     if (st === "available") {
       setPending({ id: scanId, label: S.scan.label });
-      if (S.user) return openChoose();
+      if (S.user) return claimPending();
       S.authTab = "create"; return go("auth");
+    }
+    if (st === "claimed") {
+      // Manchon déjà réservé par un compte : seul ce compte peut terminer l’activation.
+      if (S.user && S.scan.mine) { setPending({ id: scanId, label: S.scan.label }); return claimPending(); }
+      if (S.user) return go("taken");
+      setPending({ id: scanId, label: S.scan.label, claimed: true });
+      return go("claimedwait");
     }
     if (st === "pending") return go("pendingcard");
     if (st === "suspended" || st === "revoked") return go("suspended");
@@ -490,7 +505,26 @@
     S.choice = S.profiles[0].id; go("choose");
   }
   async function afterLogin() {
-    if (getPending()) return openChoose();
+    if (getPending()) return claimPending();
+    return openDashboard();
+  }
+  // Réserve le manchon scanné pour ce compte (premier compte connecté = seul propriétaire).
+  async function claimPending() {
+    var p = getPending(); if (!p) return openDashboard();
+    var r = await sb.rpc("claim_sleeve", { p_id: p.id });
+    if (r.error) {
+      if (/claim_sleeve|PGRST202|does not exist/i.test((r.error.message || "") + (r.error.code || ""))) return openChoose(); // base pas encore à jour
+      throw r.error;
+    }
+    var st = r.data && r.data.status;
+    if (st === "mine") {
+      rememberOwn([p.id]);
+      if (r.data.sleeve_status && r.data.sleeve_status !== "available") { setPending(null); return openDashboard(); }
+      return openChoose();
+    }
+    setPending(null);
+    if (st === "taken") return go("taken");
+    if (st === "revoked") return go("suspended");
     return openDashboard();
   }
   async function newProfile() {
@@ -681,6 +715,7 @@
       }
       editProfile(S.choice);
     },
+    "link-reserved": function (b) { setPending({ id: b.getAttribute("data-id"), label: b.getAttribute("data-label") }); return openChoose(); },
     "open-scan": function (b) { location.href = BASE + "?m=" + encodeURIComponent(b.getAttribute("data-id")); },
     prev: function () { readStep(); if (S.step > 1) { S.step--; go("editor"); } else { saveP().catch(function () {}); getPending() ? openChoose() : openDashboard(); } },
     next: function () { next(); },

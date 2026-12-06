@@ -180,6 +180,16 @@
     ["Le contact d’urgence a déjà été prévenu il y a quelques minutes.", "The emergency contact was already notified a few minutes ago.", "El contacto de emergencia ya fue avisado hace unos minutos.", "Der Notfallkontakt wurde bereits vor wenigen Minuten benachrichtigt."],
     ["Le contact d’urgence n’a pas pu être prévenu automatiquement. Appelez-le avec le bouton ci-dessous.", "The emergency contact could not be notified automatically. Call them with the button below.", "No se ha podido avisar automáticamente al contacto de emergencia. Llámalo con el botón de abajo.", "Der Notfallkontakt konnte nicht automatisch benachrichtigt werden. Rufen Sie ihn mit der Taste unten an."],
 
+    // Un manchon = un compte
+    ["Manchon déjà attribué", "Sleeve already assigned", "Brazalete ya asignado", "Armband bereits vergeben"],
+    ["Ce manchon appartient déjà au compte d’une autre personne. Il ne peut pas être utilisé avec un autre compte.", "This sleeve already belongs to someone else’s account. It cannot be used with another account.", "Este brazalete ya pertenece a la cuenta de otra persona. No se puede usar con otra cuenta.", "Dieses Armband gehört bereits zum Konto einer anderen Person. Es kann nicht mit einem anderen Konto verwendet werden."],
+    ["Activation en cours", "Activation in progress", "Activación en curso", "Aktivierung läuft"],
+    ["Ce manchon est déjà attribué à un compte, mais sa fiche n’est pas encore publiée. Si c’est votre manchon, connectez-vous pour terminer l’activation.", "This sleeve is already assigned to an account, but its card is not published yet. If it is your sleeve, log in to finish the activation.", "Este brazalete ya está asignado a una cuenta, pero su ficha aún no se ha publicado. Si es tu brazalete, inicia sesión para terminar la activación.", "Dieses Armband ist bereits einem Konto zugeordnet, der Ausweis ist aber noch nicht veröffentlicht. Wenn es Ihr Armband ist, melden Sie sich an, um die Aktivierung abzuschließen."],
+    ["Manchons à activer", "Sleeves to activate", "Brazaletes por activar", "Zu aktivierende Armbänder"],
+    ["Réservé", "Reserved", "Reservado", "Reserviert"],
+    ["Associer", "Link", "Asociar", "Verknüpfen"],
+    ["Ces manchons sont réservés à votre compte. Associez-les à une fiche pour les activer.", "These sleeves are reserved for your account. Link them to a card to activate them.", "Estos brazaletes están reservados para tu cuenta. Asócialos a una ficha para activarlos.", "Diese Armbänder sind für Ihr Konto reserviert. Verknüpfen Sie sie mit einem Ausweis, um sie zu aktivieren."],
+
     // Fiche d'urgence
     ["Fiche d’urgence", "Emergency card", "Ficha de emergencia", "Notfallausweis"],
     ["Informations déclarées par le titulaire", "Information provided by the holder", "Información declarada por el titular", "Angaben des Inhabers"],
